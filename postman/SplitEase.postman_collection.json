@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "SplitEase",
+    "description": "Run top to bottom on a fresh database. Money is in paise.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "base", "value": "http://localhost:3000/api" }],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{base}}/health" }
+    },
+    {
+      "name": "Register Surya (user 1)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"Surya\",\"email\":\"surya@example.com\"}" },
+        "url": "{{base}}/users"
+      }
+    },
+    {
+      "name": "Register Ravi (user 2)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"Ravi\",\"email\":\"ravi@example.com\"}" },
+        "url": "{{base}}/users"
+      }
+    },
+    {
+      "name": "Register Priya (user 3)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"Priya\",\"email\":\"priya@example.com\"}" },
+        "url": "{{base}}/users"
+      }
+    },
+    {
+      "name": "Register duplicate email (expect 409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"Surya again\",\"email\":\"surya@example.com\"}" },
+        "url": "{{base}}/users"
+      }
+    },
+    {
+      "name": "Create group Goa Trip (as user 1)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "1" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"Goa Trip\"}" },
+        "url": "{{base}}/groups"
+      }
+    },
+    {
+      "name": "Add Ravi to group 1",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "1" }],
+        "body": { "mode": "raw", "raw": "{\"userId\":2}" },
+        "url": "{{base}}/groups/1/members"
+      }
+    },
+    {
+      "name": "Add Priya to group 1",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "1" }],
+        "body": { "mode": "raw", "raw": "{\"userId\":3}" },
+        "url": "{{base}}/groups/1/members"
+      }
+    },
+    {
+      "name": "Get group 1 with members",
+      "request": { "method": "GET", "header": [{ "key": "X-User-Id", "value": "1" }], "url": "{{base}}/groups/1" }
+    },
+    {
+      "name": "Surya pays ₹100 split 3 ways (3334/3333/3333)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "1" }],
+        "body": { "mode": "raw", "raw": "{\"description\":\"Snacks\",\"amountPaise\":10000,\"splitBetween\":[1,2,3]}" },
+        "url": "{{base}}/groups/1/expenses"
+      }
+    },
+    {
+      "name": "Ravi pays ₹1,200 dinner split 3 ways",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "2" }],
+        "body": { "mode": "raw", "raw": "{\"description\":\"Dinner\",\"amountPaise\":120000,\"splitBetween\":[1,2,3],\"spentOn\":\"2026-12-08\"}" },
+        "url": "{{base}}/groups/1/expenses"
+      }
+    },
+    {
+      "name": "List expenses (biggest first)",
+      "request": { "method": "GET", "header": [{ "key": "X-User-Id", "value": "1" }], "url": "{{base}}/groups/1/expenses?sort=amount_desc" }
+    },
+    {
+      "name": "List expenses paid by Ravi",
+      "request": { "method": "GET", "header": [{ "key": "X-User-Id", "value": "1" }], "url": "{{base}}/groups/1/expenses?paidBy=2" }
+    },
+    {
+      "name": "Balances",
+      "request": { "method": "GET", "header": [{ "key": "X-User-Id", "value": "1" }], "url": "{{base}}/groups/1/balances" }
+    },
+    {
+      "name": "Priya pays Ravi back ₹300",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "3" }],
+        "body": { "mode": "raw", "raw": "{\"toUserId\":2,\"amountPaise\":30000}" },
+        "url": "{{base}}/groups/1/settlements"
+      }
+    },
+    {
+      "name": "Invalid expense body (expect 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "1" }],
+        "body": { "mode": "raw", "raw": "{\"description\":\"x\",\"amountPaise\":-5,\"splitBetween\":[]}" },
+        "url": "{{base}}/groups/1/expenses"
+      }
+    },
+    {
+      "name": "No X-User-Id (expect 401)",
+      "request": { "method": "GET", "url": "{{base}}/groups" }
+    },
+    {
+      "name": "My reminders (as Priya)",
+      "request": { "method": "GET", "header": [{ "key": "X-User-Id", "value": "3" }], "url": "{{base}}/users/me/reminders" }
+    }
+  ]
+}
